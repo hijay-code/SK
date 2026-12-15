@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>SK Bakes Tracker</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#F0287A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SK Bakes">
 <meta name="claude:search" content="Order and sales tracker for SK Bakes, a home bakery selling cakes, cupcakes, bento cakes, puffs, doughnuts and chapatti. Add orders from the price list, move them across a bake board, collect balances, send WhatsApp reminders, log ingredient costs and see monthly profit. Also a bake list, best customers, profit tracker and daily reminders. Cream-white dashboard site with top navigation, pink accents and chocolate brown. Similar to a bakery order book or kanban board.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -111,6 +118,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dy{background:var(--bg);border:1px solid var(--line)}.dy.busy{background:#FFC43D;border-color:#FFC43D}
 .card,.oc,.row,.mg div{box-shadow:0 2px 10px rgba(90,51,32,.05)}
 .ft{text-align:center;color:var(--mute);font-size:13px;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);margin-top:24px}
+.brand{display:flex;align-items:center;gap:10px}.brand img{border-radius:10px;flex:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -190,7 +198,7 @@ function profitCard(y,mo){const L=[];for(let i=5;i>=0;i--){const d=new Date(y,mo
  const svg=`<svg viewBox="0 0 300 96" width="100%" role="img" aria-label="Profit for the last 6 months"><line x1="0" x2="300" y1="44" y2="44" stroke="var(--line)"/>${L.map(([n,v],i)=>{const h=Math.abs(v)/mx*30,x=i*50+8;return `<rect x="${x}" y="${v>=0?44-h:44}" width="34" height="${v?Math.max(1.5,h).toFixed(1):0}" rx="3" fill="${v>=0?"var(--sien)":"var(--bad)"}"/><text x="${x+17}" y="${v>=0?(41-h).toFixed(1):(56+h).toFixed(1)}" font-size="8" text-anchor="middle" fill="var(--ink)">${Math.round(v/1000)}k</text><text x="${x+17}" y="93" font-size="8" text-anchor="middle" fill="var(--mute)">${n}</text>`}).join("")}</svg>`;
  return `<div class="card"><h2>Profit tracker</h2><div class="mg"><div><small>Profit this month</small><b class="${c.profit<0?"neg":"pos"}">${mk(c.profit)}</b></div><div><small>Profit margin</small><b>${c.sales?Math.round(c.profit/c.sales*100):0}%</b></div><div><small>Total costs</small><b>${mk(c.cost)}</b></div></div>${svg}<small class="mute">Profit is sales booked minus the cost to make each order and your other costs. Add the cost to make on each order for exact figures.</small></div>`}
 function navbar(){const T=[["board","Bake board"],["bake","Bake list"],["orders","All orders"],["custs","Customers"],["money","Money"]];
- return `<div class="ni"><div class="brand">SK Bakes<small>Cake and pastries</small></div><nav class="tabs">${T.map(([k,l])=>`<button data-act="tab" data-v="${k}" class="${S.tab===k?"on":""}">${l}</button>`).join("")}</nav><button class="btn" data-act="new">New order</button></div>`}
+ return `<div class="ni"><div class="brand"><img src="logo.svg" alt="" width="40" height="40"><span>SK Bakes<small>Cake and pastries</small></span></div><nav class="tabs">${T.map(([k,l])=>`<button data-act="tab" data-v="${k}" class="${S.tab===k?"on":""}">${l}</button>`).join("")}</nav><button class="btn" data-act="new">New order</button></div>`}
 function head(){
  const t=today(),act=S.orders.filter(o=>o.status!=="Delivered");
  const due=act.filter(o=>o.date===t).length,owed=S.orders.reduce((a,o)=>a+bal(o),0);
