@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SK Bakes Tracker</title>
+<meta name="claude:search" content="Order and sales tracker for SK Bakes, a home bakery selling cakes, cupcakes, bento cakes, puffs, doughnuts and chapatti. Add orders from the price list, move them across a bake board, collect balances, send WhatsApp reminders, log ingredient costs and see monthly profit. Also a bake list, best customers, profit tracker and daily reminders. Cream-white dashboard site with top navigation, pink accents and chocolate brown. Similar to a bakery order book or kanban board.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF3EF;--card:#fff;--ink:#3B2E2E;--mute:#8A7773;--cocoa:#4F3F3F;--cara:#E2B27C;--sien:#A8501F;--on:#fff;--blush:#F6D3DD;--line:#EBD9D0;--ok:#2E7D5B;--bad:#B93A2B;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241C1C;--card:#322828;--ink:#F5E9E4;--mute:#B8A39D;--cocoa:#1B1414;--cara:#E3B98A;--sien:#E58A55;--on:#2A1A12;--blush:#6B3A4A;--line:#4A3B3B;--ok:#5BC596;--bad:#F07A6A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#241C1C;--card:#322828;--ink:#F5E9E4;--mute:#B8A39D;--cocoa:#1B1414;--cara:#E3B98A;--sien:#E58A55;--on:#2A1A12;--blush:#6B3A4A;--line:#4A3B3B;--ok:#5BC596;--bad:#F07A6A;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Nunito Sans",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1,h2,.stats b{font-family:Fraunces,Georgia,serif;margin:0}
+button,input,select,textarea{font:inherit}
+.hero{background:var(--cocoa);color:#F7EBE4;border-radius:22px;padding:18px 20px}
+.hr{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hero h1{font-size:clamp(34px,7vw,52px);font-weight:900;color:var(--cara);line-height:1}
+.hero p{margin:4px 0 0;opacity:.85}
+.btn{background:var(--sien);color:var(--on);border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--sien);border:1.5px solid var(--sien)}
+.btn.sm{padding:6px 12px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--cara);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 12px}
+.stats div{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px}
+.stats small,.cap{display:block;opacity:.75;font-size:12px}
+.stats b{font-size:clamp(16px,3.6vw,24px);color:var(--cara)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px}
+.dy{text-align:center;border-radius:12px;padding:6px 0;background:rgba(255,255,255,.07)}
+.dy small{display:block;font-size:11px;opacity:.8}.dy b{font-size:18px}
+.dy.busy{background:var(--cara);color:#3B2418}
+.sv{display:block;margin-top:10px;opacity:.6;font-size:12px}
+.tabs{display:flex;gap:6px;margin:16px 0 12px}
+.tabs button{flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;cursor:pointer}
+.tabs button.on{background:var(--cocoa);color:var(--cara);border-color:var(--cocoa)}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(262px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.col{scroll-snap-align:start;min-width:0}
+.col h2{font-size:18px;border-top:5px solid var(--c);padding:8px 2px}
+.col h2 span{color:var(--mute);font:700 14px "Nunito Sans",sans-serif}
+.s-New{--c:#E58BA6}.s-Baking{--c:#E2B27C}.s-Ready{--c:#4FA77E}.s-Delivered{--c:#9A8B86}
+.oc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.oc.late{border-left:5px solid var(--bad)}
+.oc p{margin:4px 0}.note{color:var(--mute);font-size:13px;font-style:italic}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.due{font-weight:800;font-size:13px}.late .due{color:var(--bad)}
+.chip{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.owe{background:var(--blush);color:var(--ink)}.paid{background:color-mix(in srgb,var(--ok) 25%,transparent);color:var(--ink)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acts a{text-decoration:none;display:inline-block}
+.none,.empty{color:var(--mute);text-align:center;padding:18px}
+.bar{position:relative;display:flex;justify-content:space-between;padding:5px 8px;margin:4px 0;border-radius:8px;overflow:hidden;font-size:14px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--blush);opacity:.7;z-index:0}.bar span,.bar b{position:relative;z-index:1}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.row small{display:block;color:var(--mute)}.amt{text-align:right}
+.row .acts{grid-column:1/-1;margin:0;align-items:center}
+.pill{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;background:var(--c);color:#2A1A12}
+.filters{display:flex;gap:6px;margin:8px 0 12px;flex-wrap:wrap}
+.filters button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 14px;font-weight:700;cursor:pointer}
+.filters button.on{background:var(--sien);color:var(--on);border-color:var(--sien)}
+label{display:block;font-weight:800;font-size:13px;margin-top:10px}
+input,select,textarea{width:100%;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:18px;margin-bottom:6px}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.mg div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.mg small{color:var(--mute);display:block}.mg b{font:900 20px Fraunces,Georgia,serif}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+.mn{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mn h2{font-size:22px}
+.ex{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end}
+.ov{position:fixed;inset:0;background:rgba(20,10,10,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:640px){.ov{align-items:center}.sheet{border-radius:22px}}
+.sum{background:var(--cocoa);color:#F7EBE4;border-radius:12px;padding:10px 12px;margin-top:12px}
+.warn{color:var(--bad);font-weight:700;margin:6px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--cocoa);color:#F7EBE4;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.show{opacity:1}
+@media(max-width:480px){.g3{grid-template-columns:1fr 1fr}.ex{grid-template-columns:1fr 1fr}.ex button{grid-column:1/-1}}
+:root{--bg:#FFF5EC;--cocoa:#5A3320;--cara:#FFC43D;--sien:#F0287A;--blush:#FFD6E7;--line:#FFD9C2;--ok:#0FA36B;--bad:#E02D3C;--ink:#3A2216;--mute:#8C6B5A}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2A1710;--card:#3C2318;--ink:#FFEFE3;--mute:#D2AE9A;--cocoa:#1E0F09;--sien:#FF5C9B;--on:#2A1008;--blush:#7A2A4C;--line:#5A3526;--ok:#3DDBA0;--bad:#FF7A85}}
+:root[data-theme="dark"]{--bg:#2A1710;--card:#3C2318;--ink:#FFEFE3;--mute:#D2AE9A;--cocoa:#1E0F09;--sien:#FF5C9B;--on:#2A1008;--blush:#7A2A4C;--line:#5A3526;--ok:#3DDBA0;--bad:#FF7A85}
+.hero::before{content:"";display:block;height:8px;border-radius:99px;margin-bottom:14px;background:linear-gradient(90deg,#F0287A,#FF8A2B,#FFC43D,#3DDBB0,#5B8CFF)}
+.stats{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+.stats div{color:#3A2216}.stats b{color:inherit}
+.stats div:nth-child(1){background:#FFC43D}.stats div:nth-child(2){background:#FF7FB3}.stats div:nth-child(3){background:#3DDBB0}.stats div:nth-child(4){background:#8FB0FF}
+.s-New{--c:#FF5C9B}.s-Baking{--c:#FFB020}.s-Ready{--c:#2BD08F}.s-Delivered{--c:#8FA0FF}
+.col h2{border-top-width:6px}.oc{border-left:5px solid var(--c)}.oc.late{border-left-color:var(--bad)}
+.tabs{overflow-x:auto}.tabs button{white-space:nowrap;padding:10px 14px}
+.gold{background:#FFC43D;color:#3A2216}
+.rem h2{font-size:18px}.nt input{width:auto;margin:0 4px;padding:4px 6px}
+.rm{--k:var(--line);border-left:5px solid var(--k);padding:4px 10px;margin:5px 0}.rm.bad{--k:var(--bad)}.rm.now{--k:var(--sien)}.rm.soon{--k:#FFB020}.rm.owe{--k:#2BD08F}
+.mute{color:var(--mute);display:block;margin-top:6px}
+:root{--bg:#FFFBF2;--line:#EFE3D2}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--card);border-bottom:3px solid var(--sien);box-shadow:0 2px 12px rgba(90,51,32,.08)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:11}
+.ni{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px}
+.brand{font:900 24px Fraunces,Georgia,serif;color:var(--ink);line-height:1;white-space:nowrap}
+.brand small{display:block;font:700 11px "Nunito Sans",sans-serif;color:var(--sien);margin-top:4px}
+.ni .tabs{margin:0;flex:1;gap:2px}
+.ni .tabs button{flex:none;border:0;background:transparent;border-radius:0;color:var(--mute)}
+.ni .tabs button.on{background:transparent;color:var(--ink);box-shadow:inset 0 -3px 0 var(--sien)}
+@media(max-width:760px){.ni{flex-wrap:wrap;gap:8px 12px}.ni .tabs{order:3;flex-basis:100%}}
+.hero{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 18px rgba(90,51,32,.06);margin-top:16px}
+.hero::before{display:none}
+.hero h1{font-size:clamp(24px,4vw,32px);color:var(--ink)}
+.hero p{opacity:.7}
+.dy{background:var(--bg);border:1px solid var(--line)}.dy.busy{background:#FFC43D;border-color:#FFC43D}
+.card,.oc,.row,.mg div{box-shadow:0 2px 10px rgba(90,51,32,.05)}
+.ft{text-align:center;color:var(--mute);font-size:13px;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);margin-top:24px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="nav" class="nav"></header><div class="wrap"><div id="app"></div></div><footer class="ft">SK Bakes, the best on your special day.<br>+265 882 44 48 71, Njewa, Lilongwe</footer>
+<div id="modal"></div><div id="toast" role="status"></div>
+<script>
+const MENU=[["Cake, small",80000],["Cake, medium",100000],["Cake, large",120000],["6 cup cakes",24000],["12 cup cakes",42000],["Bento cake",40000],["Bento cake + 2 cup cakes",45000],["Bento cake + 5 cup cakes",55000]];
+const FL=["Vanilla","Chocolate","Red velvet","Lemon","Strawberry","Cookies & cream"];
+const ST=["New","Baking","Ready","Delivered"],NEXT=["Start baking","Mark ready","Mark delivered"];
+const S={orders:[],exp:[],tab:"board",r:"week",loaded:0,month:new Date().toISOString().slice(0,7),q:"",f:"all",edit:null,sure:null,saved:"Connecting…"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mk=n=>"MK"+Math.round(n).toLocaleString("en-US");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const iso=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const today=()=>iso(new Date());
+const dayDiff=s=>Math.round((new Date(s+"T00:00")-new Date(today()+"T00:00"))/864e5);
+const fmtD=s=>new Date(s+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const when=s=>{const d=dayDiff(s);return d===0?"Today":d===1?"Tomorrow":d===-1?"Yesterday":fmtD(s)};
+const tot=o=>(+o.price||0)*(+o.qty||1)+(+o.extra||0)+(+o.fee||0);
+const bal=o=>Math.max(0,tot(o)-(+o.paid||0));
+const wa=o=>{let p=(o.phone||"").replace(/\D/g,"");if(!p)return"";if(p[0]==="0")p="265"+p.slice(1);else if(p.length<=9)p="265"+p;
+ const m=`Hi ${o.customer}, this is SK Bakes. Your ${o.item} for ${fmtD(o.date)} is ${o.status==="Ready"?"ready":"booked"}.`+(bal(o)?` Balance due: ${mk(bal(o))}.`:"")+" Thank you!";
+ return "https://wa.me/"+p+"?text="+encodeURIComponent(m)};
+let DB=null,tt;
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2200)}
+function save(col,o){const l=col==="orders"?S.orders:S.exp,i=l.findIndex(x=>x.id===o.id);i<0?l.push(o):l[i]=o;
+ if(DB)DB.doc(col+"/"+o.id).set(o).catch(()=>toast("Could not save. Check your connection."));render()}
+function del(col,id){const k=col==="orders"?"orders":"exp";S[k]=S[k].filter(x=>x.id!==id);S.sure=null;
+ if(DB)DB.doc(col+"/"+id).delete().catch(()=>toast("Could not delete."));render()}
+(async()=>{try{const c=await window.claude?.use("db");
+ if(!c){S.saved="Not saving yet. Open this page from your claude.ai account to keep your orders.";render();return}
+ DB=c;S.saved="Orders are saved to your account";
+ c.collection("orders").onSnapshot(s=>{S.orders=s.docs.map(d=>d.data());S.loaded=1;render()});
+ c.collection("expenses").onSnapshot(s=>{S.exp=s.docs.map(d=>d.data());render()});
+ render()}catch(e){S.saved="Not saving yet. Open this page from your claude.ai account.";render()}})();
+
+const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const perm=()=>{try{return"Notification" in window?Notification.permission:"unsupported"}catch(e){return"unsupported"}};
+const pn=p=>{p=(p||"").replace(/\D/g,"");if(!p)return"";return p[0]==="0"?"265"+p.slice(1):p.length<=9?"265"+p:p};
+function pf(m){const os=S.orders.filter(o=>o.date.slice(0,7)===m),sales=os.reduce((a,o)=>a+tot(o),0),cost=os.reduce((a,o)=>a+(+o.cost||0),0)+S.exp.filter(e=>e.date.slice(0,7)===m).reduce((a,e)=>a+(+e.amount||0),0);return{sales,cost,profit:sales-cost}}
+function reminders(){const a=[],act=S.orders.filter(o=>o.status!=="Delivered");
+ act.filter(o=>dayDiff(o.date)<0).forEach(o=>a.push(["bad",`Overdue: ${o.customer}, ${o.item} was due ${when(o.date).toLowerCase()}`]));
+ act.filter(o=>o.date===today()).forEach(o=>a.push(["now",`Today: ${o.qty>1?o.qty+" × ":""}${o.item} for ${o.customer}`]));
+ act.filter(o=>dayDiff(o.date)===1).forEach(o=>a.push(["soon",`Tomorrow: ${o.item} for ${o.customer}. Prep tonight.`]));
+ act.filter(o=>o.status==="New"&&dayDiff(o.date)>=0&&dayDiff(o.date)<=3&&(+o.paid||0)<tot(o)/2).forEach(o=>a.push(["soon",`Ask ${o.customer} for the 50% deposit (${mk(tot(o)/2-(+o.paid||0))} more)`]));
+ S.orders.filter(o=>bal(o)>0&&(o.status==="Ready"||o.status==="Delivered")).forEach(o=>a.push(["owe",`Collect ${mk(bal(o))} from ${o.customer}`]));
+ return a}
+function checkNotify(){try{if(!S.loaded||ls.g("skb_on")!=="1"||perm()!=="granted")return;const n=new Date(),hm=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+ if(hm<(ls.g("skb_rt")||"07:00")||ls.g("skb_last")===today())return;const r=reminders();ls.s("skb_last",today());if(!r.length)return;
+ new Notification("SK Bakes: "+r.length+" to do today",{body:r.slice(0,3).map(x=>x[1]).join("\n")})}catch(e){}}
+async function enableNotif(){try{if(perm()==="unsupported"){toast("This browser does not support notifications");return}const p=await Notification.requestPermission();ls.s("skb_on",p==="granted"?"1":"0");toast(p==="granted"?"Daily alerts are on":"Notifications are blocked in your browser settings")}catch(e){toast("Notifications are blocked here")}render()}
+function remCard(){const r=reminders(),on=ls.g("skb_on")==="1"&&perm()==="granted",t=ls.g("skb_rt")||"07:00";
+ return `<section class="card rem"><div class="r"><h2>Today’s reminders ${r.length?`<span class="chip owe">${r.length}</span>`:""}</h2><span class="nt">${on?`Daily alert at <input id="rt" type="time" value="${t}" aria-label="Alert time"> <button class="btn ghost sm" data-act="notifoff">Turn off</button>`:`<button class="btn sm" data-act="notif">Turn on daily alerts</button>`}</span></div>
+ ${r.slice(0,6).map(x=>`<p class="rm ${x[0]}">${esc(x[1])}</p>`).join("")||'<p class="none">All clear. Nothing needs your attention today.</p>'}${r.length>6?`<small>and ${r.length-6} more</small>`:""}
+ <small class="mute">Alerts show while SK Bakes is open in a browser tab, and the tab title shows your count.</small></section>`}
+function bakeList(){const R=[["today","Due now"],["tomorrow","Tomorrow"],["week","Next 7 days"],["all","All pending"]];
+ const l=S.orders.filter(o=>{if(o.status==="Delivered")return false;const d=dayDiff(o.date);return S.r==="today"?d<=0:S.r==="tomorrow"?d===1:S.r==="week"?d<=7:true}),g={};
+ l.forEach(o=>{const x=g[o.item.toLowerCase()]=g[o.item.toLowerCase()]||{n:o.item,q:0,fl:{},who:[]},q=+o.qty||1;x.q+=q;if(o.flavour)x.fl[o.flavour]=(x.fl[o.flavour]||0)+q;if(!x.who.includes(o.customer))x.who.push(o.customer)});
+ const it=Object.values(g).sort((a,b)=>b.q-a.q);
+ return `<div class="filters">${R.map(([k,v])=>`<button data-act="range" data-v="${k}" class="${S.r===k?"on":""}">${v}</button>`).join("")}</div>
+ <div class="mg"><div><small>Orders to make</small><b>${l.length}</b></div><div><small>Order value</small><b>${mk(l.reduce((a,o)=>a+tot(o),0))}</b></div><div><small>Still to collect</small><b>${mk(l.reduce((a,o)=>a+bal(o),0))}</b></div></div>
+ ${it.map(x=>`<div class="card"><h2>${x.q} × ${esc(x.n)}</h2><p>${Object.entries(x.fl).map(([f,q])=>esc(f)+" × "+q).join(", ")||"No flavour chosen"}</p><small class="mute">For ${x.who.map(esc).join(", ")}</small></div>`).join("")||'<p class="empty">Nothing to bake in this period.</p>'}`}
+function customers(){const m={};S.orders.forEach(o=>{const k=(o.customer||"").trim().toLowerCase();if(!k)return;const c=m[k]=m[k]||{n:o.customer,p:"",c:0,sp:0,ow:0,last:"",fl:{}};
+ c.c++;c.sp+=tot(o);c.ow+=bal(o);if(o.phone&&o.date>=c.last)c.p=o.phone;if(o.date>c.last)c.last=o.date;if(o.flavour)c.fl[o.flavour]=(c.fl[o.flavour]||0)+1});
+ const l=Object.values(m).sort((a,b)=>b.sp-a.sp);if(!l.length)return `<p class="empty">Your best customers will show up here once you add orders.</p>`;
+ return `<small class="mute">Ranked by how much each customer has spent with you.</small>`+l.map((c,i)=>{const ago=-dayDiff(c.last),f=Object.entries(c.fl).sort((a,b)=>b[1]-a[1])[0],p=pn(c.p),old=ago>45;
+  const msg=old?`Hi ${c.n}, it’s SK Bakes! We would love to bake for you again. Do you have an event coming up?`:`Hi ${c.n}, it’s SK Bakes. Thank you for being such a loyal customer!`;
+  return `<div class="row"><div><b>${i+1}. ${esc(c.n)}</b> ${i<3?'<span class="chip gold">Top customer</span>':""}<small>${c.c} order${c.c>1?"s":""}, last ${fmtD(c.last)}${f?", loves "+esc(f[0]):""}</small>${old?`<small class="neg">Has not ordered in ${ago} days</small>`:""}</div>
+  <div class="amt"><b>${mk(c.sp)}</b><small>${c.ow?mk(c.ow)+" owed":"nothing owed"}</small></div>
+  <div class="acts">${p?`<span>${esc(c.p)}</span><a class="btn sm" href="tel:+${p}">Call</a><a class="btn ghost sm" href="https://wa.me/${p}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${old?"Win back on WhatsApp":"WhatsApp"}</a>`:`<small>No phone saved. Add one by editing their order.</small>`}</div></div>`}).join("")}
+function profitCard(y,mo){const L=[];for(let i=5;i>=0;i--){const d=new Date(y,mo-1-i,1);L.push([d.toLocaleDateString("en-GB",{month:"short"}),pf(iso(d).slice(0,7)).profit])}
+ const c=pf(S.month),mx=Math.max(1,...L.map(a=>Math.abs(a[1])));
+ const svg=`<svg viewBox="0 0 300 96" width="100%" role="img" aria-label="Profit for the last 6 months"><line x1="0" x2="300" y1="44" y2="44" stroke="var(--line)"/>${L.map(([n,v],i)=>{const h=Math.abs(v)/mx*30,x=i*50+8;return `<rect x="${x}" y="${v>=0?44-h:44}" width="34" height="${v?Math.max(1.5,h).toFixed(1):0}" rx="3" fill="${v>=0?"var(--sien)":"var(--bad)"}"/><text x="${x+17}" y="${v>=0?(41-h).toFixed(1):(56+h).toFixed(1)}" font-size="8" text-anchor="middle" fill="var(--ink)">${Math.round(v/1000)}k</text><text x="${x+17}" y="93" font-size="8" text-anchor="middle" fill="var(--mute)">${n}</text>`}).join("")}</svg>`;
+ return `<div class="card"><h2>Profit tracker</h2><div class="mg"><div><small>Profit this month</small><b class="${c.profit<0?"neg":"pos"}">${mk(c.profit)}</b></div><div><small>Profit margin</small><b>${c.sales?Math.round(c.profit/c.sales*100):0}%</b></div><div><small>Total costs</small><b>${mk(c.cost)}</b></div></div>${svg}<small class="mute">Profit is sales booked minus the cost to make each order and your other costs. Add the cost to make on each order for exact figures.</small></div>`}
+function navbar(){const T=[["board","Bake board"],["bake","Bake list"],["orders","All orders"],["custs","Customers"],["money","Money"]];
+ return `<div class="ni"><div class="brand">SK Bakes<small>Cake and pastries</small></div><nav class="tabs">${T.map(([k,l])=>`<button data-act="tab" data-v="${k}" class="${S.tab===k?"on":""}">${l}</button>`).join("")}</nav><button class="btn" data-act="new">New order</button></div>`}
+function head(){
+ const t=today(),act=S.orders.filter(o=>o.status!=="Delivered");
+ const due=act.filter(o=>o.date===t).length,owed=S.orders.reduce((a,o)=>a+bal(o),0);
+ const got=S.orders.filter(o=>o.date.slice(0,7)===t.slice(0,7)).reduce((a,o)=>a+(+o.paid||0),0);
+ let wk="";for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);const n=act.filter(o=>o.date===iso(d)).length;
+  wk+=`<div class="dy${n>=3?" busy":""}"><small>${i?d.toLocaleDateString("en-GB",{weekday:"short"}):"Today"}</small><b>${n}</b></div>`}
+ const T=[["board","Bake board"],["bake","Bake list"],["orders","All orders"],["custs","Customers"],["money","Money"]];
+ return `<section class="hero"><div class="hr"><div><h1>Business overview</h1><p>${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</p></div></div>
+ <div class="stats"><div><small>Due today</small><b>${due}</b></div><div><small>Still owed to you</small><b>${mk(owed)}</b></div><div><small>Collected this month</small><b>${mk(got)}</b></div><div><small>Profit this month</small><b>${mk(pf(t.slice(0,7)).profit)}</b></div></div>
+ <small class="cap">Orders due each day this week (3 or more is a busy day)</small><div class="wk">${wk}</div><small class="sv">${esc(S.saved)}</small></section>
+ ${remCard()}`}
+
+function card(o){const i=ST.indexOf(o.status),late=o.status!=="Delivered"&&dayDiff(o.date)<0,w=wa(o);
+ return `<article class="oc${late?" late":""}"><div class="r"><b>${esc(o.customer)}</b><span class="due">${late?"Overdue, ":""}${when(o.date)}</span></div>
+ <p>${o.qty>1?o.qty+" × ":""}${esc(o.item)}${o.flavour?", "+esc(o.flavour):""}</p>${o.notes?`<p class="note">${esc(o.notes)}</p>`:""}
+ <span class="chip ${bal(o)?"owe":"paid"}">${bal(o)?mk(bal(o))+" due":"Paid in full"}</span>
+ <div class="acts">${i<3?`<button class="btn sm" data-act="adv" data-id="${o.id}">${NEXT[i]}</button>`:""}<button class="btn ghost sm" data-act="edit" data-id="${o.id}">Edit</button>${w?`<a class="btn ghost sm" href="${w}" target="_blank" rel="noopener">WhatsApp</a>`:""}</div></article>`}
+
+function board(){
+ if(!S.orders.length)return `<p class="empty">No orders yet. Tap <b>New order</b> to add your first one.</p>`;
+ return `<div class="cols">`+ST.map(s=>{let l=S.orders.filter(o=>o.status===s).sort((a,b)=>a.date.localeCompare(b.date));
+  if(s==="Delivered")l=l.reverse().slice(0,8);
+  return `<section class="col s-${s}"><h2>${s} <span>${l.length}</span></h2>${l.map(card).join("")||'<p class="none">Nothing here</p>'}</section>`}).join("")+`</div>`}
+
+function rows(){const q=S.q.toLowerCase(),m=today().slice(0,7);
+ const l=S.orders.filter(o=>(S.f==="all"||(S.f==="unpaid"&&bal(o)>0)||(S.f==="month"&&o.date.slice(0,7)===m))&&(!q||(o.customer+o.item+(o.phone||"")).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+ return l.map(o=>`<div class="row s-${o.status}"><div><b>${esc(o.customer)}</b><small>${fmtD(o.date)}, ${o.qty>1?o.qty+" × ":""}${esc(o.item)}</small></div>
+ <div class="amt"><b>${mk(tot(o))}</b><small>paid ${mk(o.paid||0)}${o.cost?", profit "+mk(tot(o)-o.cost):""}</small></div>
+ <div class="acts"><span class="pill">${o.status}</span>${bal(o)?`<button class="btn sm" data-act="pay" data-id="${o.id}">Balance received (${mk(bal(o))})</button>`:`<span class="chip paid">Paid in full</span>`}
+ <button class="btn ghost sm" data-act="edit" data-id="${o.id}">Edit</button>
+ ${S.sure===o.id?`<button class="btn sm" style="background:var(--bad)" data-act="delok" data-id="${o.id}">Yes, delete</button>`:`<button class="btn ghost sm" data-act="delask" data-id="${o.id}">Delete</button>`}</div></div>`).join("")||`<p class="empty">No matching orders.</p>`}
+function ordersTab(){return `<input id="q" placeholder="Search by name, item or phone" value="${esc(S.q)}"><div class="filters">${[["all","All"],["unpaid","Unpaid"],["month","This month"]].map(([k,l])=>`<button data-act="filter" data-v="${k}" class="${S.f===k?"on":""}">${l}</button>`).join("")}</div><div id="rows">${rows()}</div>`}
+
+function money(){
+ const [y,mo]=S.month.split("-").map(Number),n=new Date(y,mo,0).getDate();
+ const os=S.orders.filter(o=>o.date.slice(0,7)===S.month),es=S.exp.filter(e=>e.date.slice(0,7)===S.month);
+ const sales=os.reduce((a,o)=>a+tot(o),0),got=os.reduce((a,o)=>a+(+o.paid||0),0),spent=es.reduce((a,e)=>a+(+e.amount||0),0)+os.reduce((a,o)=>a+(+o.cost||0),0),profit=got-spent;
+ const day=Array(n).fill(0);os.forEach(o=>day[+o.date.slice(8)-1]+=tot(o));const mx=Math.max(1,...day),w=300/n;
+ const svg=`<svg viewBox="0 0 300 82" width="100%" role="img" aria-label="Sales for each day of the month">${day.map((v,i)=>`<rect x="${(i*w+.5).toFixed(1)}" y="${(70-v/mx*66).toFixed(1)}" width="${(w-1).toFixed(1)}" height="${v?Math.max(1.5,v/mx*66).toFixed(1):0}" rx="1.5" fill="var(--sien)"/>`).join("")}${[1,10,20].map(d=>`<text x="${(d-1)*w}" y="80" font-size="7" fill="var(--mute)">${d}</text>`).join("")}</svg>`;
+ const grp=f=>{const m={};os.forEach(o=>{const k=f(o);if(k)m[k]=(m[k]||0)+(+o.qty||1)});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5)};
+ const bars=l=>{const x=Math.max(1,...l.map(a=>a[1]));return l.map(([k,v])=>`<div class="bar"><i style="width:${v/x*100}%"></i><span>${esc(k)}</span><b>${v}</b></div>`).join("")||'<p class="none">Nothing yet this month</p>'};
+ return `<div class="mn"><button class="btn ghost sm" data-act="month" data-v="-1" aria-label="Previous month">Back</button><h2>${new Date(y,mo-1,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</h2><button class="btn ghost sm" data-act="month" data-v="1" aria-label="Next month">Next</button></div>
+ <div class="mg"><div><small>Sales booked</small><b>${mk(sales)}</b></div><div><small>Cash collected</small><b>${mk(got)}</b></div><div><small>Ingredients and costs</small><b>${mk(spent)}</b></div><div><small>Cash profit so far</small><b class="${profit<0?"neg":"pos"}">${mk(profit)}</b></div></div>
+ ${profitCard(y,mo)}<div class="card"><h2>Sales each day</h2>${svg}</div>
+ <div class="g2"><div class="card"><h2>Best sellers</h2>${bars(grp(o=>o.item))}</div><div class="card"><h2>Favourite flavours</h2>${bars(grp(o=>o.flavour))}</div></div>
+ <div class="card"><h2>Costs: flour, eggs, boxes, gas, transport</h2><div class="ex"><label>What did you buy?<input id="ei"></label><label>Amount (MK)<input id="ea" type="number" inputmode="numeric"></label><button class="btn" data-act="addexp">Add cost</button></div>
+ ${es.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div class="r" style="margin-top:8px"><span>${fmtD(e.date)}, ${esc(e.item)}</span><span><b>${mk(e.amount)}</b> <button class="btn ghost sm" data-act="delexp" data-id="${e.id}">Remove</button></span></div>`).join("")}</div>`}
+
+function render(){const T={board,bake:bakeList,orders:ordersTab,custs:customers,money};$("#nav").innerHTML=navbar();$("#app").innerHTML=head()+T[S.tab]();const n=reminders().length;document.title=(n?"("+n+") ":"")+"SK Bakes Tracker";checkNotify()}
+
+function modal(o){const nw=!o;o=o||{id:uid(),status:"New",date:iso(Date.now()+3*864e5),qty:1,paid:0,extra:0,fee:0,price:"",flavour:"Vanilla"};S.edit=o;
+ const fl=FL.includes(o.flavour)||!o.flavour?FL:[...FL,o.flavour];
+ $("#modal").innerHTML=`<div class="ov"><div class="sheet" role="dialog" aria-label="Order"><h2>${nw?"New order":"Edit order"}</h2>
+ <div class="g2"><label>Customer<input id="f_customer" value="${esc(o.customer)}"></label><label>Phone<input id="f_phone" type="tel" value="${esc(o.phone)}" placeholder="0882 44 48 71"></label>
+ <label>Event date<input id="f_date" type="date" value="${esc(o.date)}"></label><label>Status<select id="f_status">${ST.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select></label></div>
+ <label>What are they ordering?<input id="f_item" list="menu" value="${esc(o.item)}" placeholder="Pick from the price list or type your own"></label>
+ <datalist id="menu">${MENU.map(m=>`<option value="${m[0]}">`).join("")}</datalist>
+ <div class="g3"><label>Price each (MK)<input id="f_price" type="number" inputmode="numeric" value="${esc(o.price)}"></label><label>Quantity<input id="f_qty" type="number" inputmode="numeric" value="${esc(o.qty)}"></label>
+ <label>Flavour<select id="f_flavour">${fl.map(f=>`<option${f===o.flavour?" selected":""}>${esc(f)}</option>`).join("")}</select></label></div>
+ <div class="g3"><label>Fillings and toppers<input id="f_extra" type="number" inputmode="numeric" value="${esc(o.extra)}"></label><label>Delivery fee<input id="f_fee" type="number" inputmode="numeric" value="${esc(o.fee)}"></label>
+ <label>Paid so far<input id="f_paid" type="number" inputmode="numeric" value="${esc(o.paid)}"></label></div>
+ <label>Cost to make (flour, eggs, boxes; optional)<input id="f_cost" type="number" inputmode="numeric" value="${esc(o.cost||"")}"></label>
+ <label>Notes (name on cake, colours, design)<textarea id="f_notes" rows="2">${esc(o.notes)}</textarea></label>
+ <div class="sum" id="sum"></div>
+ <div class="acts" style="margin-top:14px"><button class="btn" data-act="save">Save order</button><button class="btn ghost" data-act="dep">Set 50% deposit</button><button class="btn ghost" data-act="cancel">Cancel</button></div></div></div>`;upd();$("#f_customer").focus()}
+function read(){const v=k=>$("#f_"+k).value;return{...S.edit,customer:v("customer").trim(),phone:v("phone").trim(),date:v("date"),status:v("status"),item:v("item").trim(),price:+v("price")||0,qty:+v("qty")||1,flavour:v("flavour"),extra:+v("extra")||0,fee:+v("fee")||0,paid:+v("paid")||0,cost:+v("cost")||0,notes:v("notes").trim()}}
+function upd(){const o=read();$("#sum").innerHTML=`Total <b>${mk(tot(o))}</b>. Paid <b>${mk(o.paid)}</b>. Balance <b>${mk(bal(o))}</b>.${o.cost?` Profit <b>${mk(tot(o)-o.cost)}</b>.`:""}`+(!S.orders.some(x=>x.id===o.id)&&o.date&&dayDiff(o.date)<2?`<p class="warn">This event is less than 2 days away. Your price list asks for 2 days notice.</p>`:"")}
+const close=()=>{$("#modal").innerHTML="";S.edit=null};
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,id=b.dataset.id,o=S.orders.find(x=>x.id===id);
+ if(a==="tab"){S.tab=b.dataset.v;render()}
+ else if(a==="new")modal();
+ else if(a==="edit")modal(o);
+ else if(a==="cancel")close();
+ else if(a==="dep"){const x=read();$("#f_paid").value=Math.round(tot(x)/2);upd()}
+ else if(a==="save"){const x=read();if(!x.customer||!x.date||!x.item){toast("Add a customer, an item and a date");return}
+  if(!x.created)x.created=today();close();save("orders",x);toast("Order saved")}
+ else if(a==="adv"){save("orders",{...o,status:ST[ST.indexOf(o.status)+1]});toast("Moved to "+ST[ST.indexOf(o.status)+1])}
+ else if(a==="pay"){save("orders",{...o,paid:tot(o)});toast("Balance recorded")}
+ else if(a==="delask"){S.sure=id;render();$("#app").querySelector("#q")}
+ else if(a==="delok")del("orders",id);
+ else if(a==="filter"){S.f=b.dataset.v;render()}
+ else if(a==="range"){S.r=b.dataset.v;render()}
+ else if(a==="notif")enableNotif();
+ else if(a==="notifoff"){ls.s("skb_on","0");render()}
+ else if(a==="month"){const [y,m]=S.month.split("-").map(Number),d=new Date(y,m-1+ +b.dataset.v,1);S.month=iso(d).slice(0,7);render()}
+ else if(a==="addexp"){const item=$("#ei").value.trim(),amount=+$("#ea").value;if(!item||!amount){toast("Add what you bought and the amount");return}
+  save("expenses",{id:uid(),item,amount,date:S.month===today().slice(0,7)?today():S.month+"-01"});toast("Cost added")}
+ else if(a==="delexp")del("expenses",id)});
+document.addEventListener("input",e=>{
+ if(e.target.id==="q"){S.q=e.target.value;$("#rows").innerHTML=rows();return}
+ if(e.target.id==="f_item"){const m=MENU.find(x=>x[0]===e.target.value);if(m)$("#f_price").value=m[1]}
+ if(e.target.id&&e.target.id.startsWith("f_"))upd()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.edit)close()});
+document.addEventListener("change",e=>{if(e.target.id==="rt"&&e.target.value){ls.s("skb_rt",e.target.value);ls.s("skb_last","");toast("Alert time saved")}});
+setInterval(checkNotify,60000);
+render();
+</script>
+</body>
+</html>
