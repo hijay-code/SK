@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#FBF3EF;--card:#fff;--ink:#3B2E2E;--mute:#8A7773;--cocoa:#4F3F3F;--cara:#E2B27C;--sien:#A8501F;--on:#fff;--blush:#F6D3DD;--line:#EBD9D0;--ok:#2E7D5B;--bad:#B93A2B;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#FFFBF2;--card:#fff;--ink:#3B2E2E;--mute:#8A7773;--cocoa:#4F3F3F;--cara:#E2B27C;--sien:#A8501F;--on:#fff;--blush:#F6D3DD;--line:#EBD9D0;--ok:#2E7D5B;--bad:#B93A2B;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241C1C;--card:#322828;--ink:#F5E9E4;--mute:#B8A39D;--cocoa:#1B1414;--cara:#E3B98A;--sien:#E58A55;--on:#2A1A12;--blush:#6B3A4A;--line:#4A3B3B;--ok:#5BC596;--bad:#F07A6A;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#241C1C;--card:#322828;--ink:#F5E9E4;--mute:#B8A39D;--cocoa:#1B1414;--cara:#E3B98A;--sien:#E58A55;--on:#2A1A12;--blush:#6B3A4A;--line:#4A3B3B;--ok:#5BC596;--bad:#F07A6A;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -139,17 +139,19 @@ const wa=o=>{let p=(o.phone||"").replace(/\D/g,"");if(!p)return"";if(p[0]==="0")
 let DB=null,tt;
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2200)}
 function save(col,o){const l=col==="orders"?S.orders:S.exp,i=l.findIndex(x=>x.id===o.id);i<0?l.push(o):l[i]=o;
- if(DB)DB.doc(col+"/"+o.id).set(o).catch(()=>toast("Could not save. Check your connection."));render()}
+ if(DB)DB.doc(col+"/"+o.id).set(o).catch(()=>toast("Could not save. Check your connection."));else persist();render()}
 function del(col,id){const k=col==="orders"?"orders":"exp";S[k]=S[k].filter(x=>x.id!==id);S.sure=null;
- if(DB)DB.doc(col+"/"+id).delete().catch(()=>toast("Could not delete."));render()}
+ if(DB)DB.doc(col+"/"+id).delete().catch(()=>toast("Could not delete."));else persist();render()}
 (async()=>{try{const c=await window.claude?.use("db");
- if(!c){S.saved="Not saving yet. Open this page from your claude.ai account to keep your orders.";render();return}
+ if(!c){local();return}
  DB=c;S.saved="Orders are saved to your account";
  c.collection("orders").onSnapshot(s=>{S.orders=s.docs.map(d=>d.data());S.loaded=1;render()});
  c.collection("expenses").onSnapshot(s=>{S.exp=s.docs.map(d=>d.data());render()});
- render()}catch(e){S.saved="Not saving yet. Open this page from your claude.ai account.";render()}})();
+ render()}catch(e){local()}})();
 
 const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+function persist(){ls.s("skb_orders",JSON.stringify(S.orders));ls.s("skb_exp",JSON.stringify(S.exp))}
+function local(){try{S.orders=JSON.parse(ls.g("skb_orders")||"[]");S.exp=JSON.parse(ls.g("skb_exp")||"[]")}catch(e){}S.loaded=1;S.saved="Orders are saved in this browser on this device";render()}
 const perm=()=>{try{return"Notification" in window?Notification.permission:"unsupported"}catch(e){return"unsupported"}};
 const pn=p=>{p=(p||"").replace(/\D/g,"");if(!p)return"";return p[0]==="0"?"265"+p.slice(1):p.length<=9?"265"+p:p};
 function pf(m){const os=S.orders.filter(o=>o.date.slice(0,7)===m),sales=os.reduce((a,o)=>a+tot(o),0),cost=os.reduce((a,o)=>a+(+o.cost||0),0)+S.exp.filter(e=>e.date.slice(0,7)===m).reduce((a,e)=>a+(+e.amount||0),0);return{sales,cost,profit:sales-cost}}
@@ -196,9 +198,9 @@ function head(){
  let wk="";for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);const n=act.filter(o=>o.date===iso(d)).length;
   wk+=`<div class="dy${n>=3?" busy":""}"><small>${i?d.toLocaleDateString("en-GB",{weekday:"short"}):"Today"}</small><b>${n}</b></div>`}
  const T=[["board","Bake board"],["bake","Bake list"],["orders","All orders"],["custs","Customers"],["money","Money"]];
- return `<section class="hero"><div class="hr"><div><h1>Business overview</h1><p>${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</p></div></div>
+ return `${S.tab==="board"?`<section class="hero"><div class="hr"><div><h1>Business overview</h1><p>${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</p></div></div>
  <div class="stats"><div><small>Due today</small><b>${due}</b></div><div><small>Still owed to you</small><b>${mk(owed)}</b></div><div><small>Collected this month</small><b>${mk(got)}</b></div><div><small>Profit this month</small><b>${mk(pf(t.slice(0,7)).profit)}</b></div></div>
- <small class="cap">Orders due each day this week (3 or more is a busy day)</small><div class="wk">${wk}</div><small class="sv">${esc(S.saved)}</small></section>
+ <small class="cap">Orders due each day this week (3 or more is a busy day)</small><div class="wk">${wk}</div><small class="sv">${esc(S.saved)}</small></section>`:""}
  ${remCard()}`}
 
 function card(o){const i=ST.indexOf(o.status),late=o.status!=="Delivered"&&dayDiff(o.date)<0,w=wa(o);
